@@ -207,7 +207,7 @@ class ContactsModel(
      */
     fun getAvailableAccounts(context: Context): List<AccountType> {
         if (!PermissionHelper.hasPermission(context, Manifest.permission.READ_SYNC_SETTINGS))
-            return listOf(AccountType.androidDefault)
+            return emptyList()
 
         return deviceContactsRepository.getAccountTypes()
     }
@@ -231,7 +231,7 @@ class ContactsModel(
 
     fun getContactsFilteredByOptions(filterOptions: FilterOptions): List<ContactData> {
         return contacts.filter {
-            !filterOptions.hiddenAccountIdentifiers.contains(it.accountIdentifier)
+            !filterOptions.hiddenAccounts.contains(it.account)
         }.filter {
             filterOptions.visibleGroups.isEmpty() || filterOptions.visibleGroups.any { group ->
                 it.groups.contains(group)
