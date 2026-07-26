@@ -4,15 +4,20 @@ data class AccountType(
     val name: String,
     val type: String,
 ) {
-    val identifier = "$type|$name"
+    fun toPreferencesString(): String = "${type}|${name}"
 
     companion object {
-        private const val ANDROID_ACCOUNT_TYPE = "com.android.contacts"
-        private const val ANDROID_ACCOUNT_NAME = "DEVICE"
+        fun fromPreferencesString(identifier: String): AccountType? {
+            val sections = identifier.split('|')
+            if (sections.size != 2) return null
 
-        val androidDefault = AccountType(
-            ANDROID_ACCOUNT_NAME,
-            ANDROID_ACCOUNT_TYPE
-        )
+            val (type, name) = sections
+            return AccountType(name, type)
+        }
     }
 }
+
+// on Stock Android, contacts automatically get assigned to this account
+// on others, using that account causes the system to automatically delete the contacts because
+// the account doesn't exist on that system...
+val LegacyAccountType = AccountType("com.android.contacts", "DEVICE")

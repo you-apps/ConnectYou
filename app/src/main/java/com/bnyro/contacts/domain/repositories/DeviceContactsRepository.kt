@@ -6,10 +6,12 @@ import android.annotation.SuppressLint
 import android.content.ContentProviderOperation
 import android.content.ContentResolver
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
 import android.provider.ContactsContract
 import android.provider.ContactsContract.AUTHORITY
 import android.provider.ContactsContract.CALLER_IS_SYNCADAPTER
@@ -20,6 +22,7 @@ import android.provider.ContactsContract.CommonDataKinds.StructuredName
 import android.provider.ContactsContract.Contacts
 import android.provider.ContactsContract.Data
 import android.provider.ContactsContract.RawContacts
+import android.util.Log
 import androidx.annotation.RequiresPermission
 import com.bnyro.contacts.R
 import com.bnyro.contacts.domain.enums.BackupType
@@ -31,6 +34,7 @@ import com.bnyro.contacts.domain.model.ContactsGroup
 import com.bnyro.contacts.domain.model.ValueWithType
 import com.bnyro.contacts.util.ContactsHelper
 import com.bnyro.contacts.util.ImageHelper
+import com.bnyro.contacts.util.PermissionHelper
 import com.bnyro.contacts.util.Preferences
 import com.bnyro.contacts.util.extension.boolValue
 import com.bnyro.contacts.util.extension.intValue
@@ -39,6 +43,8 @@ import com.bnyro.contacts.util.extension.notAName
 import com.bnyro.contacts.util.extension.stringValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.core.graphics.scale
+import com.bnyro.contacts.domain.model.LegacyAccountType
 
 
 class DeviceContactsRepository(private val context: Context) : ContactsRepository {
@@ -95,11 +101,13 @@ class DeviceContactsRepository(private val context: Context) : ContactsRepositor
                         surName = nameParts.second
                     }
 
+                    val accountName = it.stringValue(RawContacts.ACCOUNT_NAME)
+                    val accountType = it.stringValue(RawContacts.ACCOUNT_TYPE)
                     val contact = ContactData(
                         rawContactId = it.intValue(Data.RAW_CONTACT_ID) ?: 0,
                         contactId = contactId,
-                        accountType = it.stringValue(RawContacts.ACCOUNT_TYPE),
-                        accountName = it.stringValue(RawContacts.ACCOUNT_NAME),
+                        account = if (accountName != null && accountType != null)
+                            AccountType(accountName, accountType) else null,
                         displayName = displayName,
                         alternativeName = alternativeName,
                         firstName = firstName,
@@ -170,8 +178,8 @@ class DeviceContactsRepository(private val context: Context) : ContactsRepositor
             ContentProviderOperation.newInsert(ContactsContract.Groups.CONTENT_URI).apply {
                 withValue(ContactsContract.Groups.TITLE, groupName)
                 withValue(ContactsContract.Groups.GROUP_VISIBLE, 1)
-                withValue(ContactsContract.Groups.ACCOUNT_NAME, AccountType.androidDefault.name)
-                withValue(ContactsContract.Groups.ACCOUNT_TYPE, AccountType.androidDefault.type)
+                withValue(ContactsContract.Groups.ACCOUNT_NAME, null)
+                withValue(ContactsContract.Groups.ACCOUNT_TYPE, null)
                 operations.add(build())
             }
 
@@ -253,7 +261,8 @@ class DeviceContactsRepository(private val context: Context) : ContactsRepositor
         itemType: String
     ): List<ValueWithType> {
         val entries = mutableListOf<ValueWithType>()
-        val projection = listOfNotNull(Data.CONTACT_ID, valueIndex, typeIndex ?: "data2", labelIndex)
+        val projection =
+            listOfNotNull(Data.CONTACT_ID, valueIndex, typeIndex ?: "data2", labelIndex)
 
         contentResolver.query(
             contentUri,
@@ -311,8 +320,7 @@ class DeviceContactsRepository(private val context: Context) : ContactsRepositor
             val lastChosenAccount = Preferences.getLastChosenAccount()
             val ops = listOfNotNull(
                 getCreateAction(
-                    contact.accountType ?: lastChosenAccount.type,
-                    contact.accountName ?: lastChosenAccount.name
+                    contact.account ?: lastChosenAccount
                 ),
                 getInsertAction(
                     StructuredName.CONTENT_ITEM_TYPE,
@@ -396,8 +404,12 @@ class DeviceContactsRepository(private val context: Context) : ContactsRepositor
                 } else if (attribute is ListAttribute) {
                     operations.addAll(
                         getUpdateMultipleAction(
-                            rawContactId, attribute.androidContentType, attribute.get(contact),
-                            attribute.androidValueColumn, attribute.androidTypeColumn, attribute.androidCustomLabelColumn
+                            rawContactId,
+                            attribute.androidContentType,
+                            attribute.get(contact),
+                            attribute.androidValueColumn,
+                            attribute.androidTypeColumn,
+                            attribute.androidCustomLabelColumn
                         )
                     )
                 }
@@ -437,16 +449,13 @@ class DeviceContactsRepository(private val context: Context) : ContactsRepositor
                     && ContentResolver.getSyncAutomatically(it, AUTHORITY)
         }
 
-        return listOf(AccountType.androidDefault) + accounts.map { AccountType(it.name, it.type) }
+        return accounts.map { AccountType(it.name, it.type) }
     }
 
-    private fun getCreateAction(
-        accountType: String,
-        accountName: String
-    ): ContentProviderOperation {
+    private fun getCreateAction(account: AccountType?): ContentProviderOperation {
         return ContentProviderOperation.newInsert(RawContacts.CONTENT_URI)
-            .withValue(RawContacts.ACCOUNT_TYPE, accountType)
-            .withValue(RawContacts.ACCOUNT_NAME, accountName)
+            .withValue(RawContacts.ACCOUNT_TYPE, account?.type)
+            .withValue(RawContacts.ACCOUNT_NAME, account?.name)
             .build()
     }
 
@@ -557,8 +566,7 @@ class DeviceContactsRepository(private val context: Context) : ContactsRepositor
         // prevent crashes due to a too large transaction
         if (bytes.size / 1024 > 900) {
             val scaleFactor = MAX_PHOTO_SIZE / maxOf(bitmap.width, bitmap.height)
-            val scaledBitmap = Bitmap.createScaledBitmap(
-                bitmap,
+            val scaledBitmap = bitmap.scale(
                 (bitmap.width * scaleFactor).toInt(),
                 (bitmap.height * scaleFactor).toInt(),
                 false
@@ -587,6 +595,68 @@ class DeviceContactsRepository(private val context: Context) : ContactsRepositor
 
             contentResolver.applyBatch(AUTHORITY, arrayListOf(op))
         }
+
+    fun migrateContactsFromLegacyDeviceAccount() {
+        // we previously set the account name and type to "DEVICE" and "com.android.contacts"
+        // this caused Android to automatically clear these contacts regularly because no actual
+        // account with that name and type were registered on the phone, so it considered them garbage
+        // the migration changes the account name and type to null instead
+        val alreadyMigrated = Preferences.getBoolean(
+            Preferences.legacyDeviceAccountsMigratedKey,
+            false
+        )
+
+        val doesDeviceAccountExist = AccountManager.get(context).accounts.any {
+            it.name == LegacyAccountType.name && it.type == LegacyAccountType.type
+        }
+
+        if (!alreadyMigrated
+            && hasPermissionReadWriteContacts()
+            && !doesDeviceAccountExist
+        ) {
+            try {
+                clearLegacyAccountColumns()
+            } catch (e: Exception) {
+                Log.e("legacy account migration", "failed with $e")
+            }
+
+            Preferences.edit {
+                putBoolean(Preferences.legacyDeviceAccountsMigratedKey, true)
+            }
+        }
+    }
+
+    private fun hasPermissionReadWriteContacts(): Boolean {
+        return PermissionHelper.hasPermission(
+            context,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.WRITE_CONTACTS,
+        )
+    }
+
+    private fun clearLegacyAccountColumns() {
+        val values = ContentValues().apply {
+            putNull(RawContacts.ACCOUNT_NAME)
+            putNull(RawContacts.ACCOUNT_TYPE)
+        }
+
+        val selection =
+            "${RawContacts.ACCOUNT_NAME} = ? AND ${RawContacts.ACCOUNT_TYPE} = ?"
+        val selectionArgs = arrayOf(LegacyAccountType.name, LegacyAccountType.type)
+
+        contentResolver.update(
+            RawContacts.CONTENT_URI,
+            values,
+            selection,
+            selectionArgs
+        )
+        contentResolver.update(
+            ContactsContract.Groups.CONTENT_URI,
+            values,
+            selection,
+            selectionArgs
+        )
+    }
 
     companion object {
         const val MAX_PHOTO_SIZE = 700f

@@ -49,6 +49,7 @@
     <string name="nick_name">Nickname</string>
     <string name="organization">Organization</string>
     <string name="favorites_only">Favorites only</string>
+    <string name="default_account">Default account</string>
     <!-- Types -->
     <string name="type">Type</string>
     <string name="home">Home</string>

@@ -34,6 +34,7 @@ object Preferences {
     const val biometricAuthKey = "biometricAuth"
     const val favoritesOnlyKey = "favoritesOnly"
     const val selectedSimSubscriptionIdKey = "selectedSimSubscriptionId"
+    const val legacyDeviceAccountsMigratedKey = "legacyDeviceAccountsMigrated"
 
     fun init(context: Context) {
         preferences = context.getSharedPreferences(prefFile, Context.MODE_PRIVATE)
@@ -52,15 +53,9 @@ object Preferences {
         return BackupType.fromInt(getInt(backupTypeKey, BackupType.NONE.ordinal))
     }
 
-    fun getLastChosenAccount(): AccountType {
-        getString(lastChosenAccount, "")
-            .takeIf { !it.isNullOrBlank() }
-            ?.let {
-                val split = it.split("|")
-                return AccountType(split.last(), split.first())
-            }
-
-        return AccountType.androidDefault
+    fun getLastChosenAccount(): AccountType? {
+        return getString(lastChosenAccount, "")
+            ?.let { AccountType.fromPreferencesString(it) }
     }
 }
 
