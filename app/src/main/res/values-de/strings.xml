@@ -30,7 +30,7 @@
     <string name="about">Über</string>
     <string name="author">Autor</string>
     <string name="export_vcf">vCard exportieren</string>
-    <string name="fax_home">Fax zu Hause</string>
+    <string name="fax_home">Fax Zuhause</string>
     <string name="birthday">Geburtstag</string>
     <string name="fax_work">Fax Arbeit</string>
     <string name="car">Auto</string>
@@ -50,7 +50,7 @@
     <string name="account_type">Kontotyp</string>
     <string name="note">Notiz</string>
     <string name="copy">Kopieren</string>
-    <string name="theme">Thema</string>
+    <string name="theme">Design</string>
     <string name="local">Lokal in App</string>
     <string name="auto_backup">Automatische Backups</string>
     <string name="both">Beide</string>
@@ -108,7 +108,7 @@
     <string name="private_sms_database">Private SMS-Datenbank</string>
     <string name="save">Speichern</string>
     <string name="amoled">Amoled</string>
-    <string name="private_sms_database_desc">Die SMS wird nur in der App gespeichert und ist nicht für andere Apps zugänglich.</string>
+    <string name="private_sms_database_desc">Die SMS werden nur in der App gespeichert und ist nicht für andere Apps zugänglich.</string>
     <string name="import_confirm">Möchten Sie die ausgewählte VCF-Datei importieren?</string>
     <string name="add_website">Website hinzufügen</string>
     <string name="add_phone_number">Telefonnummer hinzufügen</string>
@@ -122,10 +122,10 @@
     <string name="biometric_authentication">Biometrische Authentifizierung</string>
     <string name="security">Sicherheit</string>
     <string name="confirm_start_call">Möchten Sie %1$s anrufen?</string>
-    <string name="ringing">Klingeln…</string>
+    <string name="ringing">Klingeln …</string>
     <string name="speakers">Lautsprecher</string>
-    <string name="connecting">Verbinden…</string>
-    <string name="disconnecting">Trennen…</string>
+    <string name="connecting">Verbinden …</string>
+    <string name="disconnecting">Trennen …</string>
     <string name="decline">Ablehnen</string>
     <string name="accept">Annehmen</string>
     <string name="calls">Anrufe</string>
@@ -151,7 +151,7 @@
     <string name="favorites_only">Nur Favoriten</string>
     <string name="import_sms">SMS importieren</string>
     <string name="export_sms">SMS exportieren</string>
-    <string name="backup_naming_scheme_hint">%d: Datum, %t: Uhrzeit, %s: Quelle (lokal, Gerät), Quelle ist erforderlich und entweder Datum oder Uhrzeit</string>
+    <string name="backup_naming_scheme_hint">%d: Datum, %t: Uhrzeit, %s: Quelle (lokal, Gerät), Quelle ist erforderlich sowie entweder Datum oder Uhrzeit</string>
     <string name="cant_respond">Kann nicht antworten</string>
     <string name="backup_naming_scheme">Schema der Sicherungsbenennung</string>
     <string name="failed_send_sms">Die Zustellung der SMS ist fehlgeschlagen. Möchten Sie sie erneut senden?</string>
