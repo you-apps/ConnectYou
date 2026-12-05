@@ -13,7 +13,7 @@
     <string name="mobile">Mobil</string>
     <string name="other">Andere</string>
     <string name="search" tools:ignore="PrivateResource">Suchen</string>
-    <string name="irreversible">Sind Sie Sicher? Dies kann nicht rückgängig gemacht werden!</string>
+    <string name="irreversible">Sind Sie sicher? Dies kann nicht rückgängig gemacht werden!</string>
     <string name="cancel">Abbrechen</string>
     <string name="retry">Erneut versuchen</string>
     <string name="delete_contact">Kontakt löschen</string>
@@ -30,14 +30,14 @@
     <string name="about">Über</string>
     <string name="author">Autor</string>
     <string name="export_vcf">vCard exportieren</string>
-    <string name="fax_home">Fax zu Hause</string>
+    <string name="fax_home">Fax Zuhause</string>
     <string name="birthday">Geburtstag</string>
     <string name="fax_work">Fax Arbeit</string>
     <string name="car">Auto</string>
     <string name="import_vcf">vCard importieren</string>
     <string name="assistant">Assistent</string>
     <string name="nothing_here">Nichts hier.</string>
-    <string name="anniversary">Jubiläum</string>
+    <string name="anniversary">Jahrestag</string>
     <string name="device">Gerät</string>
     <string name="move">Verschieben</string>
     <string name="delete">Löschen</string>
@@ -50,7 +50,7 @@
     <string name="account_type">Kontotyp</string>
     <string name="note">Notiz</string>
     <string name="copy">Kopieren</string>
-    <string name="theme">Thema</string>
+    <string name="theme">Design</string>
     <string name="local">Lokal in App</string>
     <string name="auto_backup">Automatische Backups</string>
     <string name="both">Beide</string>
@@ -105,10 +105,10 @@
     <string name="phone_number">Telefonnummer</string>
     <string name="delete_thread">Unterhaltung löschen</string>
     <string name="delete_message">Nachricht löschen</string>
-    <string name="private_sms_database">Private SMS Datenbank</string>
+    <string name="private_sms_database">Private SMS-Datenbank</string>
     <string name="save">Speichern</string>
     <string name="amoled">Amoled</string>
-    <string name="private_sms_database_desc">Die SMS wir nur in der App gespeichert und ist für andere Apps nicht zugänglich.</string>
+    <string name="private_sms_database_desc">Die SMS werden nur in der App gespeichert und sind nicht für andere Apps zugänglich.</string>
     <string name="import_confirm">Möchten Sie die ausgewählte VCF-Datei importieren?</string>
     <string name="add_website">Website hinzufügen</string>
     <string name="add_phone_number">Telefonnummer hinzufügen</string>
@@ -122,10 +122,10 @@
     <string name="biometric_authentication">Biometrische Authentifizierung</string>
     <string name="security">Sicherheit</string>
     <string name="confirm_start_call">Möchten Sie %1$s anrufen?</string>
-    <string name="ringing">Klingeln…</string>
+    <string name="ringing">Klingeln …</string>
     <string name="speakers">Lautsprecher</string>
-    <string name="connecting">Verbinden…</string>
-    <string name="disconnecting">Trennen…</string>
+    <string name="connecting">Verbinden …</string>
+    <string name="disconnecting">Trennen …</string>
     <string name="decline">Ablehnen</string>
     <string name="accept">Annehmen</string>
     <string name="calls">Anrufe</string>
@@ -141,7 +141,7 @@
     <string name="block_number">Nummer blockieren</string>
     <string name="start_a_new_conversation">Eine neue Unterhaltung beginnen</string>
     <string name="search_contacts">Kontakte suchen</string>
-    <string name="blocking_number_is_not_supported">Rufnummerblockade wird nicht unterstützt, Connect you ist nicht die Standard SMS/Telefon App</string>
+    <string name="blocking_number_is_not_supported">Rufnummerblockade wird nicht unterstützt, Connect you ist nicht die Standard-SMS/Telefon-App</string>
     <string name="unblock_number">Rufnummer wieder freigeben</string>
     <string name="in_progress">In Bearbeitung</string>
     <string name="mute">Stumm, lautlos</string>
@@ -151,7 +151,7 @@
     <string name="favorites_only">Nur Favoriten</string>
     <string name="import_sms">SMS importieren</string>
     <string name="export_sms">SMS exportieren</string>
-    <string name="backup_naming_scheme_hint">%d: Datum, %t: Uhrzeit, %s: Quelle (lokal, Gerät), Quelle ist erforderlich und entweder Datum oder Uhrzeit</string>
+    <string name="backup_naming_scheme_hint">%d: Datum, %t: Uhrzeit, %s: Quelle (lokal, Gerät), Quelle ist erforderlich sowie entweder Datum oder Uhrzeit</string>
     <string name="cant_respond">Kann nicht antworten</string>
     <string name="backup_naming_scheme">Schema der Sicherungsbenennung</string>
     <string name="failed_send_sms">Die Zustellung der SMS ist fehlgeschlagen. Möchten Sie sie erneut senden?</string>
