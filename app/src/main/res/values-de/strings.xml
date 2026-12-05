@@ -13,7 +13,7 @@
     <string name="mobile">Mobil</string>
     <string name="other">Andere</string>
     <string name="search" tools:ignore="PrivateResource">Suchen</string>
-    <string name="irreversible">Sind Sie Sicher? Dies kann nicht rückgängig gemacht werden!</string>
+    <string name="irreversible">Sind Sie sicher? Dies kann nicht rückgängig gemacht werden!</string>
     <string name="cancel">Abbrechen</string>
     <string name="retry">Erneut versuchen</string>
     <string name="delete_contact">Kontakt löschen</string>
@@ -37,7 +37,7 @@
     <string name="import_vcf">vCard importieren</string>
     <string name="assistant">Assistent</string>
     <string name="nothing_here">Nichts hier.</string>
-    <string name="anniversary">Jubiläum</string>
+    <string name="anniversary">Jahrestag</string>
     <string name="device">Gerät</string>
     <string name="move">Verschieben</string>
     <string name="delete">Löschen</string>
@@ -105,10 +105,10 @@
     <string name="phone_number">Telefonnummer</string>
     <string name="delete_thread">Unterhaltung löschen</string>
     <string name="delete_message">Nachricht löschen</string>
-    <string name="private_sms_database">Private SMS Datenbank</string>
+    <string name="private_sms_database">Private SMS-Datenbank</string>
     <string name="save">Speichern</string>
     <string name="amoled">Amoled</string>
-    <string name="private_sms_database_desc">Die SMS wir nur in der App gespeichert und ist für andere Apps nicht zugänglich.</string>
+    <string name="private_sms_database_desc">Die SMS wird nur in der App gespeichert und ist nicht für andere Apps zugänglich.</string>
     <string name="import_confirm">Möchten Sie die ausgewählte VCF-Datei importieren?</string>
     <string name="add_website">Website hinzufügen</string>
     <string name="add_phone_number">Telefonnummer hinzufügen</string>
@@ -118,7 +118,7 @@
     <string name="date">Datum</string>
     <string name="add_e_mail">E-Mail-Adresse hinzufügen</string>
     <string name="send_message_as_multiple">Möchten Sie die Nachricht als mehrere kleinere Nachrichten versenden?</string>
-    <string name="biometric_authentication_summary">Biometrische Authentifizierung (z.B. Fingerabdruck) verlangen, wenn die App geöffnet wird.</string>
+    <string name="biometric_authentication_summary">Biometrische Authentifizierung (z. B. Fingerabdruck) verlangen, wenn die App geöffnet wird.</string>
     <string name="biometric_authentication">Biometrische Authentifizierung</string>
     <string name="security">Sicherheit</string>
     <string name="confirm_start_call">Möchten Sie %1$s anrufen?</string>
@@ -141,7 +141,7 @@
     <string name="block_number">Nummer blockieren</string>
     <string name="start_a_new_conversation">Eine neue Unterhaltung beginnen</string>
     <string name="search_contacts">Kontakte suchen</string>
-    <string name="blocking_number_is_not_supported">Rufnummerblockade wird nicht unterstützt, Connect you ist nicht die Standard SMS/Telefon App</string>
+    <string name="blocking_number_is_not_supported">Rufnummerblockade wird nicht unterstützt, Connect you ist nicht die Standard-SMS/Telefon-App</string>
     <string name="unblock_number">Rufnummer wieder freigeben</string>
     <string name="in_progress">In Bearbeitung</string>
     <string name="mute">Stumm, lautlos</string>
