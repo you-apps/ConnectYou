@@ -6,30 +6,40 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.GregorianCalendar
+import java.util.TimeZone
 
 object CalendarUtils {
-    @SuppressLint("SimpleDateFormat")
-    val isoDateFormat = SimpleDateFormat("yyyy-MM-dd")
+    private val dateOnlyTimeZone = TimeZone.getTimeZone("UTC")
 
     @SuppressLint("SimpleDateFormat")
-    val isoDateFormatWithoutDash = SimpleDateFormat("yyyyMMdd")
+    val isoDateFormat = SimpleDateFormat("yyyy-MM-dd").apply {
+        timeZone = dateOnlyTimeZone
+    }
+
+    @SuppressLint("SimpleDateFormat")
+    val isoDateFormatWithoutDash = SimpleDateFormat("yyyyMMdd").apply {
+        timeZone = dateOnlyTimeZone
+    }
 
     @SuppressLint("SimpleDateFormat")
     val isoTimeFormat = SimpleDateFormat("HH:mm:ss")
 
     @SuppressLint("SimpleDateFormat")
-    val isoDateFormatWithoutYear = SimpleDateFormat("MM-dd")
+    val isoDateFormatWithoutYear = SimpleDateFormat("MM-dd").apply {
+        timeZone = dateOnlyTimeZone
+    }
 
     @SuppressLint("SimpleDateFormat")
     val isoDateTimeFormat = SimpleDateFormat("yyyy-MM-dd-HH:mm:ss")
+
+    @SuppressLint("SimpleDateFormat")
+    private val localIsoDateFormat = SimpleDateFormat("yyyy-MM-dd")
+
     private val localizedFormat get() = DateFormat.getDateInstance()
 
     fun millisToDate(milliSeconds: Long, formatter: DateFormat = localizedFormat): String {
-        val calendar = Calendar.getInstance()
-        calendar.clear(Calendar.ZONE_OFFSET)
-        calendar.timeInMillis = milliSeconds
-
-        return formatter.format(calendar.time)
+        formatter.timeZone = dateOnlyTimeZone
+        return formatter.format(Date(milliSeconds))
     }
 
     private fun parseDateString(dateStr: String): Date? {
@@ -41,15 +51,15 @@ object CalendarUtils {
             else -> isoDateFormat
         }
 
-       val dateObject = runCatching {
+        val dateObject = runCatching {
             formatter.parse(newIsoDate)
         }.getOrNull() ?: return null
 
-        val timeObject = GregorianCalendar().apply {
-            this.time = dateObject
+        val timeObject = GregorianCalendar(dateOnlyTimeZone).apply {
+            time = dateObject
         }
         if (isDateWithoutYear) {
-            val currentYear = GregorianCalendar.getInstance().get(Calendar.YEAR)
+            val currentYear = GregorianCalendar(dateOnlyTimeZone).get(Calendar.YEAR)
             timeObject.set(Calendar.YEAR, currentYear)
         }
 
@@ -61,7 +71,7 @@ object CalendarUtils {
     fun localizeIsoDate(isoDate: String): String {
         val date = parseDateString(isoDate) ?: return isoDate
 
-        return localizedFormat.format(date)
+        return millisToDate(date.time)
     }
 
     fun getCurrentDateTime(): String {
@@ -72,6 +82,6 @@ object CalendarUtils {
     fun getCurrentDateAndTime(): Pair<String, String> {
         val calendar = Calendar.getInstance()
 
-        return isoDateFormat.format(calendar.time) to isoTimeFormat.format(calendar.time)
+        return localIsoDateFormat.format(calendar.time) to isoTimeFormat.format(calendar.time)
     }
 }

@@ -45,7 +45,6 @@ import com.bnyro.contacts.domain.model.ValueWithType
 import com.bnyro.contacts.presentation.features.DialogButton
 import com.bnyro.contacts.presentation.screens.contacts.components.TypeSelectorDialog
 import com.bnyro.contacts.util.CalendarUtils
-import java.util.TimeZone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,22 +56,18 @@ fun DatePickerEditor(
     onDelete: () -> Unit,
     shape: Shape,
 ) {
-    val datePickerOffset = remember {
-        TimeZone.getDefault().rawOffset
-    }
-
     var showPicker by remember {
         mutableStateOf(false)
     }
     val datePickerState = rememberDatePickerState(
         runCatching {
-            CalendarUtils.dateToMillis(state.value.value)?.plus(datePickerOffset)
+            CalendarUtils.dateToMillis(state.value.value)
         }.getOrDefault(null)
     )
 
     LaunchedEffect(datePickerState.selectedDateMillis) {
         state.value.value = datePickerState.selectedDateMillis?.let {
-            CalendarUtils.millisToDate(it.minus(datePickerOffset), CalendarUtils.isoDateFormat)
+            CalendarUtils.millisToDate(it, CalendarUtils.isoDateFormat)
         }.orEmpty()
     }
 
@@ -108,7 +103,7 @@ fun DatePickerEditor(
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)
             ) {
                 Text(text = datePickerState.selectedDateMillis
-                    ?.let { CalendarUtils.millisToDate(it.minus(datePickerOffset)) }
+                    ?.let { CalendarUtils.millisToDate(it) }
                     ?.takeIf { state.value.value.isNotEmpty() }
                     ?: stringResource(R.string.date))
             }
