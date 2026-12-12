@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract.Intents
 import android.provider.ContactsContract.QuickContact
+import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 import com.bnyro.contacts.domain.model.ContactData
 import com.bnyro.contacts.navigation.HomeRoutes
 import com.bnyro.contacts.navigation.NavContainer
@@ -33,6 +35,8 @@ import com.bnyro.contacts.util.IntentHelper
 import com.bnyro.contacts.util.Preferences
 import com.bnyro.contacts.util.extension.parcelable
 import com.bnyro.contacts.util.rememberPreference
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.net.URLDecoder
 
 class MainActivity : BaseActivity() {
@@ -40,6 +44,7 @@ class MainActivity : BaseActivity() {
         "sms",
         "smsto"
     )
+    private val callSchemes = listOf("tel")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -150,30 +155,29 @@ class MainActivity : BaseActivity() {
     }
 
     private fun processIntent(intent: Intent) {
-        val initialSmsAddressAndBody = getInitialSmsAddressAndBody()
-        if (initialSmsAddressAndBody != null) {
-            openSMSThread(initialSmsAddressAndBody.first, initialSmsAddressAndBody.second)
-        }
+        val number: String = intent.getStringExtra(Intents.Insert.PHONE)
+            ?: intent.data?.schemeSpecificPart ?: return
+        if (intent.action == Intent.ACTION_DIAL || intent.action == Intent.ACTION_VIEW) {
+            if (intent.data?.scheme in callSchemes) {
+                openDialPad(ContactsHelper.normalizePhoneNumber(number))
+            } else if (intent.data?.scheme in smsSendSchemes) {
+                val data = URLDecoder.decode(intent.data?.schemeSpecificPart, "UTF-8")
+                    ?: return
 
-        var number: String? = null
-        if (intent.action == Intent.ACTION_INSERT_OR_EDIT) {
-            number = intent.getStringExtra(Intents.Insert.PHONE)
-        } else if (intent.action == Intent.ACTION_DIAL || intent.action == Intent.ACTION_VIEW) {
-            if (intent.data?.scheme == "tel") {
-                number = intent.data?.schemeSpecificPart
+                val dataUrl = data.toUri()
+                // either the body is passed as an intent extra, or as a query param as in
+                // sms://+123456789?body=hello+world (url encoded)
+                val bodyQueryParam = dataUrl.getQueryParameter("body")
+                val (address, body) = if (bodyQueryParam != null) {
+                    dataUrl.host to bodyQueryParam.replace("+", " ")
+                } else {
+                    intent.data?.schemeSpecificPart to intent.getStringExtra(Intent.EXTRA_TEXT)
+                }
+                if (address == null) return
+
+                openSMSThread(ContactsHelper.normalizePhoneNumber(address), body)
             }
         }
-        if (number != null) openDialPad(number)
-
-        var address: String? = null
-        if (intent.action == Intent.ACTION_INSERT_OR_EDIT) {
-            address = intent.getStringExtra(Intents.Insert.PHONE)
-        } else if (intent.action == Intent.ACTION_DIAL || intent.action == Intent.ACTION_VIEW) {
-            if (intent.data?.scheme == "sms") {
-                address = intent.data?.schemeSpecificPart
-            }
-        }
-        if (address != null) openSMSThread(address, null)
     }
 
     private fun openDialPad(number: String) {
@@ -235,19 +239,6 @@ class MainActivity : BaseActivity() {
             Intent.ACTION_INSERT_OR_EDIT -> intent?.getStringExtra(Intents.Insert.PHONE)
             else -> null
         }
-    }
-
-    // phone number with optional message body to send
-    private fun getInitialSmsAddressAndBody(): Pair<String, String?>? {
-        if (intent?.scheme !in smsSendSchemes) return null
-
-        val address = intent?.data?.schemeSpecificPart
-            // the number is url encoded and hence must be decoded first
-            ?.let { URLDecoder.decode(it, "UTF-8") }
-            ?: return null
-        val body = intent?.getStringExtra(Intent.EXTRA_TEXT)
-
-        return ContactsHelper.normalizePhoneNumber(address) to body
     }
 
     // body without any phone number, so the contact/number must be selected first
