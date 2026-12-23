@@ -30,28 +30,31 @@ class SmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != SMS_DELIVER) return
 
-        Telephony.Sms.Intents.getMessagesFromIntent(intent).forEach { message ->
-            CoroutineScope(Dispatchers.IO).launch {
-                val threadId = (context.applicationContext as App).smsRepo.getOrCreateThreadId(
-                    context,
-                    message.displayOriginatingAddress
-                )
-                val bareSmsData = SmsData(
-                    id = 0,
-                    address = message.displayOriginatingAddress,
-                    body = message.displayMessageBody,
-                    timestamp = message.timestampMillis,
-                    threadId = threadId,
-                    type = Telephony.Sms.MESSAGE_TYPE_INBOX,
-                    status = SmsStatus.DELIVERED
-                )
+        // A long SMS arrives as several parts in a single intent, already in the right order.
+        val parts = Telephony.Sms.Intents.getMessagesFromIntent(intent).orEmpty()
+        val message = parts.firstOrNull() ?: return
+        val body = parts.joinToString("") { it.displayMessageBody.orEmpty() }
 
-                val smsId =
-                    (context.applicationContext as App).smsRepo.persistSms(context, bareSmsData)
-                val smsData = bareSmsData.copy(id = smsId)
+        CoroutineScope(Dispatchers.IO).launch {
+            val threadId = (context.applicationContext as App).smsRepo.getOrCreateThreadId(
+                context,
+                message.displayOriginatingAddress
+            )
+            val bareSmsData = SmsData(
+                id = 0,
+                address = message.displayOriginatingAddress,
+                body = body,
+                timestamp = message.timestampMillis,
+                threadId = threadId,
+                type = Telephony.Sms.MESSAGE_TYPE_INBOX,
+                status = SmsStatus.DELIVERED
+            )
 
-                createNotification(context, smsData.hashCode(), smsData)
-            }
+            val smsId =
+                (context.applicationContext as App).smsRepo.persistSms(context, bareSmsData)
+            val smsData = bareSmsData.copy(id = smsId)
+
+            createNotification(context, smsData.hashCode(), smsData)
         }
     }
 
