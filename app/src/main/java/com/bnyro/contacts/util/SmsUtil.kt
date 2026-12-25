@@ -19,12 +19,9 @@ import com.bnyro.contacts.util.extension.toast
 import com.bnyro.contacts.util.receivers.SmsDeliveredReceiver
 import com.bnyro.contacts.util.receivers.SmsReceiver
 import com.bnyro.contacts.util.receivers.SmsSentReceiver
-import java.lang.Character.UnicodeBlock
 import java.util.Calendar
 
 object SmsUtil {
-    const val MAX_CHAR_LIMIT = 160
-    private const val MAX_CHAR_LIMIT_WITH_UNICODE = 70
 
     private fun getSmsManager(subscriptionId: Int?): SmsManager {
         return if (subscriptionId != null) {
@@ -94,6 +91,8 @@ object SmsUtil {
         smsData: SmsData,
         subscriptionId: Int? = null
     ) {
+        val smsManager = getSmsManager(subscriptionId)
+
         val sentIntent = PendingIntentCompat.getBroadcast(
             context,
             ((smsData.id + 2) % Int.MAX_VALUE).toInt(),
@@ -110,42 +109,16 @@ object SmsUtil {
             PendingIntent.FLAG_UPDATE_CURRENT,
             true
         )
-        getSmsManager(subscriptionId)
-            .sendTextMessage(smsData.address, null, smsData.body, sentIntent, deliveredIntent)
+
+        val parts = splitSmsText(smsData.body, subscriptionId)
+        val sentIntents = ArrayList(List(parts.size) { sentIntent })
+        val deliveredIntents = ArrayList(List(parts.size) { deliveredIntent })
+        smsManager
+            .sendMultipartTextMessage(smsData.address, null, parts, sentIntents, deliveredIntents)
     }
 
-    fun isShortEnoughForSms(text: String): Boolean {
-        if (text.length > MAX_CHAR_LIMIT) return false
+    fun isShortEnoughForSms(text: String): Boolean = splitSmsText(text).size <= 1
 
-        // text messages containing one or more unicode chars are limited to 70 characters
-        if (text.any { c -> UnicodeBlock.of(c) != UnicodeBlock.BASIC_LATIN }) {
-            return text.length < MAX_CHAR_LIMIT_WITH_UNICODE
-        }
-
-        return true
-    }
-
-    fun splitSmsText(text: String): List<String> {
-        var currentIndex = 0
-        val splits = mutableListOf<String>()
-
-        while (currentIndex < text.length) {
-            var fullPart =
-                text.substring(currentIndex, minOf(currentIndex + MAX_CHAR_LIMIT, text.length))
-
-            if (isShortEnoughForSms(fullPart)) {
-                currentIndex += MAX_CHAR_LIMIT
-            } else {
-                fullPart = text.substring(
-                    currentIndex,
-                    minOf(currentIndex + MAX_CHAR_LIMIT_WITH_UNICODE, text.length)
-                )
-                currentIndex += MAX_CHAR_LIMIT_WITH_UNICODE
-            }
-
-            splits.add(fullPart)
-        }
-
-        return splits
-    }
+    private fun splitSmsText(text: String, subscriptionId: Int? = null): ArrayList<String> =
+        getSmsManager(subscriptionId).divideMessage(text)
 }

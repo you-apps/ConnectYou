@@ -191,9 +191,7 @@ fun SmsThreadScreen(
                         title = stringResource(R.string.message_too_long),
                         text = stringResource(R.string.send_message_as_multiple)
                     ) {
-                        SmsUtil.splitSmsText(text).forEach {
-                            smsModel.sendSms(context, address, it)
-                        }
+                        smsModel.sendSms(context, address, text)
 
                         text = ""
                     }
