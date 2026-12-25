@@ -30,28 +30,33 @@ class SmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != SMS_DELIVER) return
 
-        Telephony.Sms.Intents.getMessagesFromIntent(intent).forEach { message ->
-            CoroutineScope(Dispatchers.IO).launch {
-                val threadId = (context.applicationContext as App).smsRepo.getOrCreateThreadId(
-                    context,
-                    message.displayOriginatingAddress
-                )
-                val bareSmsData = SmsData(
-                    id = 0,
-                    address = message.displayOriginatingAddress,
-                    body = message.displayMessageBody,
-                    timestamp = message.timestampMillis,
-                    threadId = threadId,
-                    type = Telephony.Sms.MESSAGE_TYPE_INBOX,
-                    status = SmsStatus.DELIVERED
-                )
+        val parts = Telephony.Sms.Intents.getMessagesFromIntent(intent)
+        val message = parts.lastOrNull() ?: return
 
-                val smsId =
-                    (context.applicationContext as App).smsRepo.persistSms(context, bareSmsData)
-                val smsData = bareSmsData.copy(id = smsId)
+        // if a message is split into multiple SMS, this re-assembles them
+        // ref: https://github.com/FossifyOrg/Messages/blob/main/app/src/main/kotlin/org/fossify/messages/receivers/SmsReceiver.kt#L41
+        val body = parts.joinToString("") { it.displayMessageBody.orEmpty() }
 
-                createNotification(context, smsData.hashCode(), smsData)
-            }
+        CoroutineScope(Dispatchers.IO).launch {
+            val threadId = (context.applicationContext as App).smsRepo.getOrCreateThreadId(
+                context,
+                message.displayOriginatingAddress
+            )
+            val bareSmsData = SmsData(
+                id = 0,
+                address = message.displayOriginatingAddress,
+                body = body,
+                timestamp = message.timestampMillis,
+                threadId = threadId,
+                type = Telephony.Sms.MESSAGE_TYPE_INBOX,
+                status = SmsStatus.DELIVERED
+            )
+
+            val smsId =
+                (context.applicationContext as App).smsRepo.persistSms(context, bareSmsData)
+            val smsData = bareSmsData.copy(id = smsId)
+
+            createNotification(context, smsData.hashCode(), smsData)
         }
     }
 
